@@ -1,5 +1,8 @@
 package main
 
 func main() {
-	startRepl()
+	cfg := &config{
+		registry: getCommands(),
+	}
+	startRepl(cfg)
 }

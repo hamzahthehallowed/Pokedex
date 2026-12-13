@@ -13,7 +13,7 @@ func cleanInput(text string) []string {
 	return clean
 }
 
-func startRepl() {
+func startRepl(cfg *config) {
 	scanner := bufio.NewScanner(os.Stdin)
 	commands := getCommands()
 
@@ -26,7 +26,7 @@ func startRepl() {
 		}
 		command, found := commands[words[0]]
 		if found {
-			err := command.callback()
+			err := command.callback(cfg)
 			if err != nil {
 				fmt.Println(err)
 			}
@@ -39,7 +39,7 @@ func startRepl() {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func() error
+	callback    func(*config) error
 }
 
 func getCommands() map[string]cliCommand {
@@ -55,4 +55,8 @@ func getCommands() map[string]cliCommand {
 			callback:    commandHelp,
 		},
 	}
+}
+
+type config struct {
+	registry map[string]cliCommand
 }
