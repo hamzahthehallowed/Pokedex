@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+	"pokedexcli/internal/pokeapi"
 	"strings"
 )
 
@@ -54,9 +55,22 @@ func getCommands() map[string]cliCommand {
 			description: "Displays a help message",
 			callback:    commandHelp,
 		},
+		"map": {
+			name:        "map",
+			description: "Displays the names of the location areas in the Pokemon world.",
+			callback:    commandMap,
+		},
+		"mapb": {
+			name:        "mapb",
+			description: "Displays the previous page of names of the location areas in the Pokemon world.",
+			callback:    commandMapb,
+		},
 	}
 }
 
 type config struct {
-	registry map[string]cliCommand
+	registry      map[string]cliCommand
+	pokeapiClient pokeapi.Client
+	Next          *string
+	Previous      *string
 }
