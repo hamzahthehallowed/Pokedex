@@ -12,6 +12,15 @@ func (c *Client) ListLocations(pageURL *string) (LocationAreaList, error) {
 		url = *pageURL
 	}
 
+	val, ok := c.cache.Get(url)
+	if ok {
+		var list LocationAreaList
+		if err := json.Unmarshal(val, &list); err != nil {
+			return LocationAreaList{}, err
+		}
+		return list, nil
+	}
+
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
 		return LocationAreaList{}, err
@@ -32,6 +41,8 @@ func (c *Client) ListLocations(pageURL *string) (LocationAreaList, error) {
 	if err := json.Unmarshal(data, &list); err != nil {
 		return LocationAreaList{}, err
 	}
+
+	c.cache.Add(url, data)
 
 	return list, nil
 }

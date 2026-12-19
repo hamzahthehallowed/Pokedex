@@ -22,12 +22,22 @@ func startRepl(cfg *config) {
 		fmt.Print("Pokedex > ")
 		scanner.Scan()
 		words := cleanInput(scanner.Text())
+
 		if len(words) == 0 {
 			continue
 		}
-		command, found := commands[words[0]]
+
+		commandName := words[0]
+		args := []string{}
+
+		if len(words) > 1 {
+			args = words[1:]
+		}
+
+		command, found := commands[commandName]
+
 		if found {
-			err := command.callback(cfg)
+			err := command.callback(cfg, args...)
 			if err != nil {
 				fmt.Println(err)
 			}
@@ -40,7 +50,7 @@ func startRepl(cfg *config) {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*config) error
+	callback    func(*config, ...string) error
 }
 
 func getCommands() map[string]cliCommand {
@@ -64,6 +74,11 @@ func getCommands() map[string]cliCommand {
 			name:        "mapb",
 			description: "Displays the previous page of names of the location areas in the Pokemon world.",
 			callback:    commandMapb,
+		},
+		"explore": {
+			name:        "explore",
+			description: "Explores the area specified",
+			callback:    commandExplore,
 		},
 	}
 }

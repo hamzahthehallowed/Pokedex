@@ -4,7 +4,7 @@ import (
 	"fmt"
 )
 
-func commandMap(cfg *config) error {
+func commandMap(cfg *config, args ...string) error {
 	list, err := cfg.pokeapiClient.ListLocations(cfg.Next)
 	if err != nil {
 		return err
