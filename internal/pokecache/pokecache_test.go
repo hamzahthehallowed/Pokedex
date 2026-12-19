@@ -2,10 +2,13 @@ package pokecache
 
 import (
 	"testing"
+	"time"
 )
 
 func TestAddGet(t *testing.T) {
-	cache := NewCache()
+	const interval = 10 * time.Millisecond
+
+	cache := NewCache(interval)
 	key := "key1"
 	val := []byte("val1")
 
@@ -23,7 +26,9 @@ func TestAddGet(t *testing.T) {
 }
 
 func TestMissingKey(t *testing.T) {
-	cache := NewCache()
+	const interval = 10 * time.Millisecond
+
+	cache := NewCache(interval)
 	key := "missing"
 
 	got, ok := cache.Get(key)
@@ -38,7 +43,9 @@ func TestMissingKey(t *testing.T) {
 }
 
 func TestReplacedValue(t *testing.T) {
-	cache := NewCache()
+	const interval = 10 * time.Millisecond
+
+	cache := NewCache(interval)
 	key := "color"
 
 	val1 := []byte("red")
@@ -59,7 +66,9 @@ func TestReplacedValue(t *testing.T) {
 }
 
 func TestMultipleKeys(t *testing.T) {
-	cache := NewCache()
+	const interval = 10 * time.Millisecond
+
+	cache := NewCache(interval)
 	key1 := "apple"
 	val1 := []byte("red")
 
@@ -88,5 +97,48 @@ func TestMultipleKeys(t *testing.T) {
 
 	if string(got2) != string(val2) {
 		t.Errorf("Values are not equivalent. Expected %q, Received: %q", val2, got2)
+	}
+}
+
+func TestReapLoop(t *testing.T) {
+	const interval = 10 * time.Millisecond
+	s := NewCache(interval)
+
+	s.Add("k", []byte("v"))
+
+	//fresh: Should still be there right away
+	if _, ok := s.Get("k"); !ok {
+		t.Fatal("expected fresh entry")
+	}
+
+	//wait past expiry plus at least one more tick
+	time.Sleep(3 * interval)
+
+	if _, ok := s.Get("k"); ok {
+		t.Fatal("expected entry to be reaped")
+	}
+}
+
+func TestFreshEntryStays(t *testing.T) {
+	const interval = time.Second
+	s := NewCache(interval)
+
+	s.Add("k", []byte("v"))
+
+	//fresh: Should still be there right away
+	if _, ok := s.Get("k"); !ok {
+		t.Fatal("expected fresh entry")
+	}
+
+	//waits a short interval, way under the interval
+	time.Sleep(50 * time.Millisecond)
+
+	val, ok := s.Get("k")
+
+	if !ok {
+		t.Fatal("entry missing")
+	}
+	if string(val) != "v" {
+		t.Fatalf("expected %q, got %q", "v", string(val))
 	}
 }
