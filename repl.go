@@ -80,6 +80,11 @@ func getCommands() map[string]cliCommand {
 			description: "Explores the area specified",
 			callback:    commandExplore,
 		},
+		"catch": {
+			name:        "catch",
+			description: "Attempts to catch the pokemon you specify",
+			callback:    commandCatch,
+		},
 	}
 }
 
@@ -88,4 +93,5 @@ type config struct {
 	pokeapiClient pokeapi.Client
 	Next          *string
 	Previous      *string
+	caughtPokemon map[string]pokeapi.Pokemon
 }
